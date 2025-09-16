@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="firebase.js"></script>
+  <style>
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      font-family: 'Segoe UI', sans-serif;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    #complaintsList > div {
+      background-color: #1e1e1e;
+      padding: 15px;
+      margin: 15px auto;
+      max-width: 700px;
+      border-left: 4px solid #03dac6;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(3, 218, 198, 0.1);
+    }
+
+    #complaintsList h3 {
+      margin-top: 0;
+      color: #03dac6;
+    }
+
+    #complaintsList p {
+      margin: 5px 0;
+    }
+
+    button {
+      margin-right: 10px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background-color: #03dac6;
+      color: #000;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #00c4a7;
+    }
+
+    .btn-delete {
+      background-color: #f44336;
+      color: #fff;
+    }
+
+    .btn-delete:hover {
+      background-color: #d32f2f;
+    }
+
+    #logoutBtn {
+      float: right;
+      margin-bottom: 20px;
+      background-color: #ff9800;
+    }
+
+    @media (max-width: 600px) {
+      #complaintsList > div {
+        margin: 10px;
+        padding: 10px;
+      }
+
+      button {
+        width: 100%;
+        margin-top: 5px;
+      }
+
+      #logoutBtn {
+        float: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="logoutBtn" onclick="logout()">Logout</button>
+  <h1>Admin Dashboard</h1>
+  <div id="complaintsList">Loading complaints...</div>
+
+  <script>
+    const ADMIN_EMAIL = "jaajithareddy18@gmail.com"; // ✅ Your admin email
+
+    // Protect the route
+    firebase.auth().onAuthStateChanged((user) => {
+      if (!user || user.email !== ADMIN_EMAIL) {
+        alert("Access Denied: You are not authorized.");
+        window.location.href = "admin_login.html";
+      } else {
+        loadComplaints();
+      }
+    });
+
+    function loadComplaints() {
+      firebase.firestore().collection("complaints")
+        .orderBy("timestamp", "desc")
+        .get()
+        .then(snapshot => {
+          const container = document.getElementById("complaintsList");
+          container.innerHTML = "";
+
+          if (snapshot.empty) {
+            container.innerHTML = "<p>No complaints found.</p>";
+            return;
+          }
+
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            const dateStr = new Date(data.timestamp?.toDate?.() || data.timestamp).toLocaleString();
+
+            const div = document.createElement("div");
+            div.innerHTML = `
+              <h3>${data.title}</h3>
+              <p><strong>Description:</strong> ${data.description}</p>
+              <p><strong>Category:</strong> ${data.category}</p>
+              <p><strong>Priority:</strong> ${data.priority}</p>
+              <p><strong>Status:</strong> ${data.status}</p>
+              <p><strong>Submitted By:</strong> ${data.is_anonymous ? "Anonymous" : data.student_id}</p>
+              <p><small>${dateStr}</small></p>
+              <button onclick="updateStatus('${doc.id}', 'Resolved')">Mark as Resolved</button>
+              <button class="btn-delete" onclick="deleteComplaint('${doc.id}')">Delete</button>
+            `;
+            container.appendChild(div);
+          });
+        })
+        .catch(err => {
+          console.error("Error loading complaints:", err);
+          document.getElementById("complaintsList").innerHTML = "<p>Error loading complaints.</p>";
+        });
+    }
+
+    function updateStatus(id, status) {
+      firebase.firestore().collection("complaints").doc(id).update({
+        status: status
+      }).then(() => {
+        alert("Status updated to " + status);
+        loadComplaints();
+      }).catch(err => {
+        alert("Failed to update status.");
+        console.error(err);
+      });
+    }
+
+    function deleteComplaint(id) {
+      firebase.firestore().collection("complaints").doc(id).delete()
+        .then(() => {
+          alert("Complaint deleted.");
+          loadComplaints();
+        }).catch(err => {
+          alert("Failed to delete complaint.");
+          console.error(err);
+        });
+    }
+
+    function logout() {
+      firebase.auth().signOut().then(() => {
+        window.location.href = "admin_login.html";
+      });
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Complaint Box - Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h2>Student Complaint Box</h2>
+
+  <!-- Login Form -->
+  <div id="login-form">
+    <input type="email" id="login-email" placeholder="Email" required><br>
+    <input type="password" id="login-password" placeholder="Password" required><br>
+    <button onclick="login()">Login</button><br>
+    <p>Don't have an account? <a href="#" onclick="showSignup()">Sign up here</a></p>
+  </div>
+
+  <!-- Sign Up Form -->
+  <div id="signup-form" style="display: none;">
+    <input type="email" id="signup-email" placeholder="Email" required><br>
+    <input type="password" id="signup-password" placeholder="Password" required><br>
+    <button onclick="signup()">Sign Up</button><br>
+    <p>Already have an account? <a href="#" onclick="showLogin()">Login here</a></p>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script>
+    // Toggle Forms
+    function showSignup() {
+      document.getElementById("login-form").style.display = "none";
+      document.getElementById("signup-form").style.display = "block";
+    }
+
+    function showLogin() {
+      document.getElementById("login-form").style.display = "block";
+      document.getElementById("signup-form").style.display = "none";
+    }
+
+    // Login Function
+    function login() {
+      const email = document.getElementById("login-email").value;
+      const password = document.getElementById("login-password").value;
+      firebase.auth().signInWithEmailAndPassword(email, password)
+        .then(() => window.location.href = "dashboard.html")
+        .catch(err => alert(err.message));
+    }
+
+    // Signup Function
+    function signup() {
+      const email = document.getElementById("signup-email").value;
+      const password = document.getElementById("signup-password").value;
+      firebase.auth().createUserWithEmailAndPassword(email, password)
+        .then(() => alert("Account created! You can now log in."))
+        .catch(err => alert(err.message));
+    }
+  </script>
+</body>
+</html>
